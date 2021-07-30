@@ -42,6 +42,8 @@ setopt nopushdignoredups
 alias debug='gdb -tui --args'
 alias ddb='gdb -tui -d $LLVM_SRC --args'
 
+alias vpn="cd ~/Documents/vpn/certif.files/vpn-bundle; sudo openvpn config.ovpn"
+
 # Load environment for working with my LLVM helper scripts
 source ~/.setenv.sh
 
