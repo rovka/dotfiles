@@ -167,6 +167,14 @@ augroup lints
   " Sometimes it's not ok to remove trailing whitespaces. Stay on the safe side
   " by explicitly selecting which kinds of files we want this for.
   autocmd BufWritePre *.c,*.h,*.cpp,*.hpp,*.inc,*.td,*.py :call <SID>StripTrailingWhitespaces()
+
+  " Try to stage all the changes and call git-clang-format. Do this after we
+  " write, so we can undo the new formatting if need be.
+  function! CallClangFormat()
+    G add :%
+    G clang-format
+  endfunction
+  autocmd BufWritePost *.c,*.h,*.cpp,*.hpp :call CallClangFormat()
 augroup end
 
 " Productivity shortcuts.
