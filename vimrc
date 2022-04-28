@@ -107,7 +107,6 @@ Plugin 'scrooloose/nerdtree'
 
 Plugin 'scrooloose/nerdcommenter'
 
-Plugin 'altercation/vim-colors-solarized'
 Plugin 'vim-airline'
 Plugin 'vim-airline/vim-airline-themes'
 
@@ -116,16 +115,8 @@ Plugin 'ycm-core/YouCompleteMe'
 " All of the Vundle plugins must be added before this.
 call vundle#end()
 
-let g:solarized_termcolors=256
-try
-  colorscheme solarized
-catch
-endtry
-set background=dark
-
 " Airline.
 try
-  let g:airline_theme='solarized'
   let g:airline_powerline_fonts = 1
   let g:airline_extensions=[] " Disable the whitespace extension.
   " Remove some of the noise.
