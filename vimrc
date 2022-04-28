@@ -142,6 +142,7 @@ filetype plugin indent on
 augroup lints
   autocmd FileType c,cpp      setlocal tw=80 sw=2 sts=2 tabstop=2
   autocmd FileType llvm       setlocal tw=0 sw=2 sts=2 tabstop=2 expandtab
+  autocmd FileType mlir       setlocal nowrap
   autocmd FileType python     setlocal expandtab
   autocmd FileType gitcommit  setlocal tw=72
 
@@ -376,4 +377,7 @@ augroup shorthands
 
   " Boilerplate for launching a subprocess in python
   :autocmd FileType python :iabbrev <buffer> subproc from subprocess import CalledProcessError, check_output, STDOUT, SubprocessError<CR>try:<CR><Tab>out=check_output(command, stderr=STDOUT)<CR>except CalledProcessError as exc:<CR><Tab>raise<CR>except SubprocessError as exc:<CR><Tab>raise RuntimeError("Error while running command\n{}".format(<CR><Tab><Tab>str(exc.output, 'utf-8'))) from exc
+
+  " MLIR identifier
+  :autocmd FileType mlir :iabbrev <buffer> ident %[0-9A-Za-z]+
 augroup end
