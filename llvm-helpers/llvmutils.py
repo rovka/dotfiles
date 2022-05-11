@@ -94,15 +94,14 @@ class Shell(object):
 # existing config file, just return that path. Otherwise, return the default
 # config files as suggestions to the user.
 def find_config_file(config):
-    if os.path.isabs(config):
-        return config
-
     defaultConfigs = os.path.join(
             os.path.dirname(__file__),
             "configs")
-    configPath = os.path.join(
-            defaultConfigs,
-            config)
+    configPath = config
+    if not os.path.isabs(configPath):
+        configPath = os.path.join(
+                defaultConfigs,
+                config)
     if os.path.isfile(configPath):
         return (True, configPath)
 

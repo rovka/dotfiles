@@ -43,7 +43,7 @@ if not found:
 shell=Shell(verbose=True)
 shell.mkdir(builddir)
 
-configCopyPath=os.path.join(builddir, '..', configName)
+configCopyPath=os.path.join(builddir, '..', os.path.basename(configPath))
 shell.copy(configPath, configCopyPath)
 shell.run_interactive(["vim", configCopyPath], builddir)
 
