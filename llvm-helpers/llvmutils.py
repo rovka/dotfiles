@@ -1,5 +1,6 @@
 from shutil import copy
 from subprocess import call, CalledProcessError, check_output, PIPE, Popen, STDOUT, SubprocessError
+import json
 import os
 
 # Just a thin wrapper over the shell, so we can easily manage dry run modes etc.
@@ -88,6 +89,27 @@ class Shell(object):
                 "Error while running command\n{}".format(str(exc.output, 'utf-8'))) from exc
 
 
+# Get the build directory of the current environment, or explode if one has not
+# been set yet.
+def find_build_dir():
+    builddir = os.environ['LLVM_BLD']
+    if not builddir:
+        raise ValueError("Environment not set. Please run llvm-env.")
+
+    if not os.path.exists(builddir):
+        raise ValueError("Build directory does not exist. Please run llvm-env-cfg.")
+
+    return builddir
+
+
+# Return the generator that we'll be using for CMake.
+def generator():
+    gen = os.environ['LLVM_GENERATOR']
+    if not gen:
+        gen = 'Ninja'
+    return gen
+
+
 # Get the full path to the given config file. If the input path is already
 # absolute, just return it. Otherwise, try to construct a path relative to the
 # directory containing the default config files. If we manage to find an
@@ -106,3 +128,27 @@ def find_config_file(config):
         return (True, configPath)
 
     return (False, [os.listdir(defaultConfigs)])
+
+
+# Read the config file from the given path and return a dictionary mapping
+# variables to their values.
+def read_config_file(configPath):
+    config={}
+    with open(configPath) as configFile:
+        config.update(json.load(configFile))
+    return config
+
+
+# Set the paths to the C,CXX and Fortran compilers to clang, clang++ and flang
+# from the given directory.
+def overwrite_compilers(config, binPath):
+    config['CMAKE_C_COMPILER']=os.path.join(binPath, 'clang')
+    config['CMAKE_CXX_COMPILER']=os.path.join(binPath, 'clang++')
+    config['CMAKE_Fortran_COMPILER']=os.path.join(binPath, 'flang-new')
+
+# Generate a list of "-DVAR=VALUE" strings from the given dictionary.
+def get_cmake_defs(varDict):
+    cmakedefs=[]
+    for var, value in varDict.items():
+        cmakedefs.append("-D{}={}".format(var, value))
+    return cmakedefs

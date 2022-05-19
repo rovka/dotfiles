@@ -1,0 +1,77 @@
+#!/usr/bin/python3
+
+# This script can set up and run the llvm-test-suite.
+# When configuring or running the test-suite, an LLVM environment must already
+# have been setup with llvm-env, and the compiler(s) must have already been
+# built.
+
+from argparse import ArgumentParser
+from llvmutils import *
+from shutil import rmtree
+import os
+
+parser = ArgumentParser(description="Handle the llvm-test-suite")
+parser.add_argument('action', choices=['clone', 'configure', 'run'])
+parser.add_argument('configPath', nargs='?',
+                    help="Path to file containing the config.")
+args = parser.parse_args()
+
+def build_dirs():
+    llvm_build_dir = find_build_dir()
+    testsuite_build_dir = os.path.join(llvm_build_dir, '..', 'test-suite')
+    return (llvm_build_dir, testsuite_build_dir)
+
+root = os.path.join(os.environ['LLVM_MONOREPO'], 'repos')
+if not os.path.isdir(root):
+    raise ValueError("No repos directory at {}. Is $LLVM_MONOREPO set?".format(root))
+
+repo = os.path.join(root, 'llvm-test-suite')
+
+if args.action == 'clone':
+    if os.path.isdir(repo):
+        raise ValueError("Directory {} already exists.".format(repo))
+
+    Shell().run(['git', 'clone', 'https://github.com/llvm/llvm-test-suite.git'], repo)
+elif args.action == 'configure':
+    if not os.path.isdir(repo):
+        raise ValueError("Repo has not been cloned yet.")
+
+    (llvm_build_dir, testsuite_build_dir) = build_dirs()
+
+    if os.path.isdir(testsuite_build_dir):
+        print("Removing {}".format(testsuite_build_dir))
+        rmtree(testsuite_build_dir)
+
+    shell=Shell(verbose=True)
+    shell.mkdir(testsuite_build_dir)
+
+    configName=str(args.configPath)
+    (found, configPath) = find_config_file(configName)
+    if not found:
+        raise ValueError("Invalid config file {}.\nTry one of\n{}".format(args.configPath[0],
+            '\n'.join(map(str, configPath))))
+
+    configCopyPath=os.path.join(llvm_build_dir, '..', os.path.basename(configPath))
+    shell.copy(configPath, configCopyPath)
+    shell.run_interactive(["vim", configCopyPath], testsuite_build_dir)
+
+    config = read_config_file(configCopyPath)
+    if not ('CMAKE_C_COMPILER' in config or
+            'CMAKE_CXX_COMPILER' in config or
+            'CMAKE_Fortran_COMPILER' in config):
+        overwrite_compilers(config, os.path.join(llvm_build_dir, 'bin'))
+    cmakedefs=get_cmake_defs(config)
+    shell.run(['cmake', '-G', generator(), repo] + cmakedefs, testsuite_build_dir)
+elif args.action == 'run':
+    (llvm_build_dir, testsuite_build_dir) = build_dirs()
+
+    if not os.path.isdir(testsuite_build_dir):
+        raise ValueError("No build directory at {}. Did you run configure?".format(testsuite_build_dir))
+
+    shell=Shell(verbose=True)
+    shell.run(['ninja'], testsuite_build_dir)
+    shell.run(['llvm-lit', '-v', '-j', '1', '-o', 'results.json', '.'],
+            testsuite_build_dir)
+
+
+

@@ -1,9 +1,8 @@
 #!/usr/bin/python3
 
 from argparse import ArgumentParser
-from llvmutils import Shell, find_config_file
+from llvmutils import *
 from shutil import rmtree
-import json
 import os
 
 parser = ArgumentParser(description="Add config files to an environment.")
@@ -16,13 +15,9 @@ args = parser.parse_args()
 builddir = os.environ['LLVM_BLD']
 sourcedir = os.path.join(os.environ['LLVM_SRC'], 'llvm')
 scriptsdir = os.path.dirname(os.path.realpath(__file__))
-generator = os.environ['LLVM_GENERATOR']
 
 if not builddir or not sourcedir:
     raise ValueError("Environment not set. Run llvm-env first.")
-
-if not generator:
-    generator = 'Ninja'
 
 keepBuildDir=args.keep_builds
 buildDirExists=os.path.exists(builddir)
@@ -48,13 +43,7 @@ shell.copy(configPath, configCopyPath)
 shell.run_interactive(["vim", configCopyPath], builddir)
 
 print("Reading build config from", configCopyPath)
-config={}
-with open(configCopyPath) as configFile:
-    config.update(json.load(configFile))
-
-cmakedefs=[]
-for var, value in config.items():
-    cmakedefs.append("-D{}={}".format(var, value))
+cmakedefs=get_cmake_defs(read_config_file(configCopyPath))
 
 # FIXME: Allow make if Ninja isn't available
-shell.run(['cmake', '-G', generator, sourcedir] + cmakedefs, builddir)
+shell.run(['cmake', '-G', generator(), sourcedir] + cmakedefs, builddir)
