@@ -91,3 +91,5 @@ alias cb='git branch --merged | grep -v "\*\|master" | xargs -n 1 git branch -d'
 alias cp='rsync -rvPai'
 alias ping='~/.bin/prettyping --nolegend'
 [ `which gvim` ] && alias vim='gvim -v' # Clipboard support! <3
+alias vsp='vim -O'
+alias sp='vim -o'
