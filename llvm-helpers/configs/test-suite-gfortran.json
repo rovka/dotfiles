@@ -1,0 +1,6 @@
+{
+  "CMAKE_Fortran_COMPILER":"gfortran",
+  "TEST_SUITE_COLLECT_CODE_SIZE":"OFF",
+  "TEST_SUITE_SUBDIRS":"Fortran",
+  "TEST_SUITE_FORTRAN":"ON"
+}
