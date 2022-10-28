@@ -1,5 +1,5 @@
 {
-  "CMAKE_Fortran_FLAGS":"-flang-experimental-exec -Xlinker /home/diana.picus/work/pgmath/build/lib/libpgmath.so",
+  "CMAKE_Fortran_FLAGS":"-flang-experimental-exec -lpgmath -L/home/diana.picus/work/pgmath/install/lib -Xlinker -rpath /home/diana.picus/work/pgmath/install/lib -rpath /home/diana.picus/work/llvm-project/flang/build/lib",
   "TEST_SUITE_COLLECT_CODE_SIZE":"OFF",
   "TEST_SUITE_SUBDIRS":"Fortran",
   "TEST_SUITE_FORTRAN":"ON"
