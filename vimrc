@@ -140,6 +140,7 @@ filetype plugin indent on
 " Per filetype-settings
 " c/cpp modified by Deedee to match LLVM coding style
 augroup lints
+  autocmd!
   autocmd FileType c,cpp      setlocal tw=80 sw=2 sts=2 tabstop=2
   autocmd FileType llvm       setlocal tw=0 sw=2 sts=2 tabstop=2 expandtab
   autocmd FileType mlir       setlocal nowrap
@@ -167,6 +168,8 @@ augroup lints
     G clang-format
   endfunction
   autocmd BufWritePost *.c,*.h,*.cpp,*.hpp :call CallClangFormat()
+
+  autocmd BufWritePost *.ly :!lilypond %
 augroup end
 
 " Productivity shortcuts.
